@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Entorno
+.env
+
+# Datos crudos: nunca se versionan, solo el placeholder que mantiene la carpeta
+data/raw/*
+!data/raw/.gitkeep
+
+# Manifest de descargas: se regenera al correr el script de ingesta
+data/download_manifest.csv
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+
+# Docker
+docker-compose.override.yml
+
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
