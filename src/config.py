@@ -39,26 +39,30 @@ GEIH_2025_RESOURCES = {
     12: 24463,
 }
 
-# Ciudades principales incluidas en el pipeline (ver CLAUDE.md seccion 1).
-# TODO: el DANE codifica la ciudad numericamente, no por nombre. Cuando
-# verifiquemos los codigos contra la ficha tecnica del mes a procesar, esto
-# pasa a ser un dict {codigo_dane: nombre_ciudad} y el filtrado se hace por
-# codigo, nunca por nombre.
-CITIES = [
-    "Barranquilla",
-    "Bogotá",
-    "Bucaramanga",
-    "Cali",
-    "Cartagena",
-    "Cúcuta",
-    "Ibagué",
-    "Manizales",
-    "Medellín",
-    "Montería",
-    "Pasto",
-    "Pereira",
-    "Villavicencio",
-]
+# Ciudades principales incluidas en el pipeline (ver CLAUDE.md seccion 1),
+# codigo AREA -> nombre. AREA identifica las 23 ciudades y areas
+# metropolitanas del diseno muestral del DANE; NO es lo mismo que DPTO
+# (departamento completo). Verificado contra el diccionario de variables
+# del DANE y contra los datos reales de enero 2025 el 2026-08-12: cada
+# codigo aparece con un conteo de filas razonable (1400-2700) y coincide
+# con el nombre de ciudad documentado. AREA viene nulo en las filas que
+# quedan fuera de las 23 ciudades, asi que el filtro debe ser "AREA IN estos
+# codigos", nunca por exclusion de otros valores.
+CITIES = {
+    "05": "Medellín",
+    "08": "Barranquilla",
+    "11": "Bogotá",
+    "13": "Cartagena",
+    "17": "Manizales",
+    "23": "Montería",
+    "50": "Villavicencio",
+    "52": "Pasto",
+    "54": "Cúcuta",
+    "66": "Pereira",
+    "68": "Bucaramanga",
+    "73": "Ibagué",
+    "76": "Cali",
+}
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
 
