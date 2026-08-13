@@ -61,3 +61,12 @@ CITIES = [
 ]
 
 LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+
+# Conexion a Postgres (Hito 2). Sin defaults para DB/user/password: no hay
+# un valor razonable que inventar para credenciales, tienen que venir del
+# .env de cada quien.
+POSTGRES_HOST = os.environ.get("POSTGRES_HOST", "localhost")
+POSTGRES_PORT = os.environ.get("POSTGRES_PORT", "5432")
+POSTGRES_DB = os.environ.get("POSTGRES_DB")
+POSTGRES_USER = os.environ.get("POSTGRES_USER")
+POSTGRES_PASSWORD = os.environ.get("POSTGRES_PASSWORD")
