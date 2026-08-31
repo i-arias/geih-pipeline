@@ -1,0 +1,27 @@
+name: 'geih_pipeline'
+version: '1.0.0'
+config-version: 2
+
+profile: 'geih_pipeline'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  geih_pipeline:
+    staging:
+      +schema: staging
+      # Views: staging no agrega ni transforma pesado, y siempre debe
+      # reflejar lo que hay en raw sin necesidad de un paso de build.
+      +materialized: view
+    curated:
+      +schema: curated
+      # Tables: esto lo va a consultar el dashboard repetidamente; no tiene
+      # sentido recalcular los joins e indicadores en cada lectura.
+      +materialized: table

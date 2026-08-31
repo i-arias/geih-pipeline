@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: >
+      Tablas cargadas por src/load/load_geih.py directo desde los zips del
+      DANE. Columnas en mayusculas, sin decodificar, sin filtrar por
+      ciudad -- exactamente como llegan del origen.
+    tables:
+      - name: caracteristicas_generales
+      - name: datos_hogar_vivienda
+      - name: fuerza_trabajo
+      - name: migracion
+      - name: no_ocupados
+      - name: ocupados
+      - name: otras_formas_trabajo
+      - name: otros_ingresos_impuestos

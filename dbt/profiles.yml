@@ -1,0 +1,15 @@
+# Sin secretos: todo viene de variables de entorno (.env), igual que en
+# src/config.py. dbt no carga .env solo -- correr con
+# `dotenv run -- dbt <comando>` desde la carpeta dbt/.
+geih_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      port: "{{ env_var('POSTGRES_PORT') | int }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: public
+      threads: 4
