@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: tasa_desempleo
+    description: "Tasa de desempleo por ciudad y mes, ponderada por factor de expansion."
+    columns:
+      - name: ciudad
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Medellín"
+                  - "Barranquilla"
+                  - "Bogotá"
+                  - "Cartagena"
+                  - "Manizales"
+                  - "Montería"
+                  - "Villavicencio"
+                  - "Pasto"
+                  - "Cúcuta"
+                  - "Pereira"
+                  - "Bucaramanga"
+                  - "Ibagué"
+                  - "Cali"
+      - name: mes
+        tests:
+          - not_null
+      - name: tasa_desempleo
+        tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: tasa_informalidad
+    description: "Tasa de informalidad (aproximada) por ciudad y mes, ponderada por factor de expansion."
+    columns:
+      - name: ciudad
+        tests:
+          - not_null
+      - name: mes
+        tests:
+          - not_null
+      - name: tasa_informalidad
+        tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: ingreso_laboral_sexo
+    description: "Ingreso laboral promedio y mediano por ciudad, mes y sexo, ponderado por factor de expansion."
+    columns:
+      - name: sexo
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Hombre", "Mujer"]
+      - name: ingreso_promedio
+        tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 30000000
+      - name: ingreso_mediano
+        tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 30000000
+
+  - name: brecha_salarial
+    description: "Brecha salarial por ciudad y mes, como % del ingreso promedio masculino."
+    columns:
+      - name: ciudad
+        tests:
+          - not_null
+      - name: mes
+        tests:
+          - not_null
