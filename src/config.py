@@ -12,6 +12,10 @@ load_dotenv()
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_RAW_DIR = PROJECT_ROOT / "data" / "raw"
+# Graficos generados por src/report/. Se versionan (a diferencia de
+# data/raw/) porque son documentacion: hacen que los resultados del
+# pipeline se vean en el README sin tener que correr nada.
+DOCS_DIR = PROJECT_ROOT / "docs"
 
 DANE_MICRODATOS_URL = "https://microdatos.dane.gov.co"
 

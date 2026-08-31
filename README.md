@@ -16,6 +16,20 @@ Todos ponderados por el factor de expansión de la encuesta (`FEX_C18`), nunca c
 
 > **Nota sobre informalidad:** el DANE no publica una sola columna "informal" en los microdatos públicos — su metodología oficial combina posición ocupacional, tamaño de empresa y afiliación a pensión con reglas distintas por categoría. Replicarla completa está fuera del alcance de este proyecto. `tasa_informalidad` usa el criterio principal y más citado (tamaño de empresa ≤5 trabajadores, más las categorías siempre-informales como servicio doméstico y trabajo familiar sin remuneración) — ver el detalle y las fuentes verificadas en `dbt/models/staging/stg_ocupados.sql`. No es la cifra oficial del DANE.
 
+## Resultados
+
+Estos gráficos salen directamente de las tablas de `curated`. No son capturas de pantalla: los genera `python -m src.report.generate_charts`, así que cualquiera que corra el pipeline puede reproducirlos.
+
+![Tasa de desempleo por ciudad](docs/desempleo_por_ciudad.png)
+
+![Evolución mensual del desempleo](docs/desempleo_mensual.png)
+
+![Ingreso laboral promedio por ciudad y sexo](docs/ingreso_por_sexo.png)
+
+![Brecha salarial por sexo](docs/brecha_salarial.png)
+
+![Tasa de informalidad por ciudad](docs/informalidad_por_ciudad.png)
+
 ## Arquitectura
 
 ```
@@ -90,6 +104,12 @@ docker compose build pipeline airflow-init
 docker compose up -d
 ```
 Abrí `http://localhost:8080` (usuario `admin`, contraseña `admin`) y dispará el DAG `geih_pipeline` manualmente — no tiene schedule fijo porque el DANE publica cada mes en una fecha variable. El DAG descarga y carga a un volumen de Docker propio, independiente de `data/raw/` en el host.
+
+**Regenerar los gráficos del README:**
+```
+python -m src.report.generate_charts
+```
+Lee `curated` y reescribe los PNG de `docs/`. Los PNG se versionan a propósito — son documentación, no datos: hacen que los resultados se vean en GitHub sin que nadie tenga que levantar el pipeline.
 
 ### Dashboard (Looker Studio)
 
