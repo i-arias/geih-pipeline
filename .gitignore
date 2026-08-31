@@ -18,6 +18,9 @@ env/
 # Entorno
 .env
 
+# Notas de trabajo locales, no documentacion del proyecto
+CLAUDE.md
+
 # Datos crudos: nunca se versionan, solo el placeholder que mantiene la carpeta
 data/raw/*
 !data/raw/.gitkeep
