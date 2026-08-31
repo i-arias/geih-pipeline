@@ -16,5 +16,81 @@ services:
       timeout: 5s
       retries: 5
 
+  # Imagen del pipeline (ingesta/carga/dbt). No corre como servicio propio
+  # -- el profile "build-only" evita que "docker compose up" la levante --
+  # el DAG de Airflow la usa via DockerOperator para cada tarea.
+  pipeline:
+    build: .
+    image: geih-pipeline:latest
+    profiles: ["build-only"]
+
+  # --- Airflow: orquestacion (Hito 3) ---
+  # Metadata store propia, separada de la base de datos del proyecto --
+  # evita mezclar las tablas internas de Airflow con los datos de la GEIH.
+  postgres_airflow:
+    image: postgres:16
+    container_name: geih_airflow_db
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - geih_airflow_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  airflow-init:
+    build: ./airflow
+    container_name: geih_airflow_init
+    depends_on:
+      postgres_airflow:
+        condition: service_healthy
+    environment: &airflow-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres_airflow/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - >
+        airflow db migrate &&
+        airflow users create --username admin --password admin
+        --firstname Admin --lastname User --role Admin --email admin@example.com || true
+
+  airflow-webserver:
+    build: ./airflow
+    container_name: geih_airflow_webserver
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    environment: *airflow-env
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "8080:8080"
+    command: webserver
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-scheduler:
+    build: ./airflow
+    container_name: geih_airflow_scheduler
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+    environment: *airflow-env
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: scheduler
+
 volumes:
   geih_postgres_data:
+  geih_airflow_db_data:
+  geih_raw_data:
