@@ -23,21 +23,7 @@ select
     directorio || '-' || secuencia_p || '-' || orden as person_id,
 
     area as area_id,
-    case area
-        when '05' then 'Medellín'
-        when '08' then 'Barranquilla'
-        when '11' then 'Bogotá'
-        when '13' then 'Cartagena'
-        when '17' then 'Manizales'
-        when '23' then 'Montería'
-        when '50' then 'Villavicencio'
-        when '52' then 'Pasto'
-        when '54' then 'Cúcuta'
-        when '66' then 'Pereira'
-        when '68' then 'Bucaramanga'
-        when '73' then 'Ibagué'
-        when '76' then 'Cali'
-    end as ciudad,
+    {{ decode_ciudad('area') }} as ciudad,
 
     clase as clase_id,
     case clase
@@ -57,4 +43,4 @@ select
     end as sexo
 
 from source
-where area in ('05', '08', '11', '13', '17', '23', '50', '52', '54', '66', '68', '73', '76')
+where area in {{ codigos_ciudades_principales() }}
