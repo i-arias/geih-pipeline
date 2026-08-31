@@ -53,7 +53,17 @@ def _read_module(zf: zipfile.ZipFile, module_key: str, month: int) -> pd.DataFra
     keyword = MODULE_FILE_KEYWORDS[module_key]
     name = _find_module_file(zf, keyword)
     with zf.open(name) as f:
-        df = pd.read_csv(io.TextIOWrapper(f, encoding="latin-1"), sep=";", dtype=str)
+        # keep_default_na=False: sin esto, pandas convierte celdas vacias en
+        # NaN (float) incluso con dtype=str, y ese NaN termina como el
+        # string literal "NaN" en la columna TEXT de Postgres -- no como
+        # NULL. Lo detectamos porque P7075 (pregunta que no aplica a todos)
+        # tenia "NaN" en el 97% de las filas en vez de NULL real.
+        df = pd.read_csv(
+            io.TextIOWrapper(f, encoding="latin-1"), sep=";", dtype=str, keep_default_na=False
+        )
+    # Celda vacia en el CSV = pregunta que no aplica a esa persona (patron
+    # de salto del cuestionario). Eso es NULL, no "" ni "NaN".
+    df = df.mask(df == "", None)
 
     expected = GEIH_MODULE_COLUMNS[module_key]
     if list(df.columns) != expected:

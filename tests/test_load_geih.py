@@ -64,6 +64,22 @@ def test_read_module_raises_on_wrong_mes():
         lg._read_module(zf, "no_ocupados", month=4)
 
 
+def test_read_module_converts_empty_cells_to_null_not_nan_string():
+    # Regresion: pandas con dtype=str igual convierte celdas vacias en NaN
+    # (float) si no se pasa keep_default_na=False, y ese NaN terminaba
+    # como el string literal "NaN" en Postgres en vez de NULL.
+    cols = GEIH_MODULE_COLUMNS["no_ocupados"]
+    header = ";".join(cols)
+    # P7280S1 vacio simula una pregunta que no aplica a esa persona.
+    row = ";".join("" if c == "P7280S1" else ("03" if c == "MES" else "x") for c in cols)
+    zf = _make_zip({"CSV/No ocupados.CSV": header + "\n" + row})
+
+    df = lg._read_module(zf, "no_ocupados", month=3)
+
+    assert df["P7280S1"].iloc[0] is None
+    assert "NaN" not in df["P7280S1"].astype(str).values
+
+
 class FakeCursor:
     def __init__(self, log):
         self.log = log
