@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_caracteristicas_generales
+    description: >
+      Una fila por persona encuestada en el modulo de caracteristicas
+      generales, ya filtrado a las 13 ciudades del proyecto y con AREA/sexo
+      decodificados. Sin joins, sin agregaciones.
+    columns:
+      - name: person_id
+        description: "directorio-secuencia_p-orden. Verificado que directorio no se repite entre meses distintos."
+        tests:
+          - not_null
+          - unique
+      - name: periodo
+        tests:
+          - not_null
+      - name: mes
+        tests:
+          - not_null
+      - name: ciudad
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - "Medellín"
+                  - "Barranquilla"
+                  - "Bogotá"
+                  - "Cartagena"
+                  - "Manizales"
+                  - "Montería"
+                  - "Villavicencio"
+                  - "Pasto"
+                  - "Cúcuta"
+                  - "Pereira"
+                  - "Bucaramanga"
+                  - "Ibagué"
+                  - "Cali"
+      - name: clase
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Urbano", "Rural"]
+      - name: factor_expansion
+        description: "Factor de expansion (FEX_C18). Cualquier indicador poblacional debe ponderar por esta columna, no contar filas."
+        tests:
+          - not_null
+      - name: sexo
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Hombre", "Mujer"]
